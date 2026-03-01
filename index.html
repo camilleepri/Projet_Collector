@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collector.shop | Place de Marché Premium</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #111827; /* Noir élégant */
+            --accent: #d4af37;  /* Or pour le luxe */
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+        }
+
+        body { 
+            font-family: 'DM Sans', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* En-tête (Header) */
+        header {
+            background: var(--card);
+            padding: 15px 40px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .logo { font-size: 1.6rem; font-weight: 700; color: var(--primary); }
+        .logo span { color: var(--accent); }
+
+        /* Contenu principal */
+        main { display: flex; gap: 30px; padding: 40px; }
+
+        /* Formulaire de dépôt */
+        .form-section { 
+            width: 380px; background: var(--card); border-radius: 16px; 
+            padding: 30px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
+            position: sticky; top: 100px; height: fit-content;
+        }
+        h2 { margin: 0 0 20px 0; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+
+        .input-group { margin-bottom: 18px; }
+        label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: #4b5563; }
+        input, textarea { 
+            width: 100%; border: 1px solid #d1d5db; border-radius: 10px; padding: 12px; 
+            font-family: inherit; font-size: 0.95rem; box-sizing: border-box;
+            transition: all 0.2s;
+        }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1); }
+
+        button { 
+            width: 100%; background: var(--primary); color: white; border: none; padding: 14px; 
+            border-radius: 10px; font-weight: 600; cursor: pointer; transition: background-color 0.2s;
+            margin-top: 10px; font-size: 1rem;
+        }
+        button:hover { background-color: #374151; }
+
+        /* Grille d'annonces */
+        .market-section { flex: 1; }
+        .market-header { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .market-grid { 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; 
+        }
+
+        /* Carte d'annonce (Premium Look) */
+        .annonce-card { 
+            background: var(--card); border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .annonce-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card-image { 
+            width: 100%; 
+            height: 200px; 
+            /* LA CORRECTION EST ICI */
+            object-fit: cover; /* Remplit le cadre sans déformer, en coupant les bords si besoin */
+            object-position: center; /* Centre l'image dans son cadre */
+}
+
+        .card-content { padding: 20px; }
+        .card-title { margin: 0; font-size: 1.2rem; font-weight: 600; color: var(--primary); }
+        .card-price { margin: 8px 0; font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+        .card-commission { 
+            background: rgba(212, 175, 55, 0.1); color: var(--accent); 
+            padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 5px;
+        }
+        .card-meta { font-size: 0.7rem; color: #9ca3af; margin-top: 15px; border-top: 1px solid #f3f4f6; padding-top: 10px; }
+
+        /* Notifications (Toast) */
+        #toast {
+            position: fixed; top: 20px; right: 20px; padding: 15px 30px; border-radius: 12px;
+            color: white; font-weight: 600; transform: translateX(400px); transition: transform 0.4s ease;
+            z-index: 1000; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><i class="fas fa-hand-holding-dollar"></i> Collector<span>.</span>shop</div>
+    <div style="font-size: 0.9rem; font-weight: 500"><i class="fas fa-user-shield"></i> Camille (Lead Dev)</div>
+</header>
+
+<main>
+    <section class="form-section">
+        <h2><i class="fas fa-magic"></i> Publier une pépite</h2>
+        <div class="input-group">
+            <label>Titre de l'objet de collection</label>
+            <input type="text" id="titre" placeholder="ex: Sac Hermès Birkin 35">
+        </div>
+        <div class="input-group">
+            <label>Prix (€)</label>
+            <input type="number" id="prix" placeholder="0.00">
+        </div>
+        <div class="input-group">
+            <label>Lien de l'image (URL)</label>
+            <input type="url" id="imageUrl" placeholder="ex: https://site.com/photo.jpg">
+        </div>
+        <div class="input-group">
+            <label>Description (État, authenticité...)</label>
+            <textarea id="desc" rows="3" placeholder="Pas de coordonnées personnelles !"></textarea>
+        </div>
+        <button onclick="envoyerAnnonce()">Mettre en ligne</button>
+    </section>
+
+    <section class="market-section">
+        <div class="market-header">
+            <h2 style="margin:0"><i class="fas fa-store"></i> Les dernières pépites validées</h2>
+            <div style="font-size: 0.9rem; color: #6b7280" id="count"></div>
+        </div>
+        <div class="market-grid" id="marketGrid">
+            </div>
+    </section>
+</main>
+
+<div id="toast"><i class="fas fa-info-circle"></i> <span id="toastMsg"></span></div>
+
+<script>
+    window.onload = chargerAnnonces;
+
+    function showToast(msg, color, icon) {
+        const t = document.getElementById('toast');
+        const m = document.getElementById('toastMsg');
+        m.innerText = msg;
+        t.querySelector('i').className = `fas ${icon}`;
+        t.style.backgroundColor = color;
+        t.style.transform = "translateX(0)";
+        setTimeout(() => t.style.transform = "translateX(400px)", 3500);
+    }
+
+    async function chargerAnnonces() {
+        const res = await fetch('http://localhost:3000/api/annonces');
+        const data = await res.json();
+        const container = document.getElementById('marketGrid');
+        const count = document.getElementById('count');
+
+        count.innerText = `${data.length} objets disponibles`;
+
+        if(data.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:#9ca3af; grid-column:1/-1; margin-top:50px;">Aucun objet pour le moment. Soyez le premier !</p>`;
+            return;
+        }
+
+        // On inverse l'ordre pour avoir les plus récentes en premier
+        container.innerHTML = data.reverse().map(a => `
+            <article class="annonce-card">
+                <img src="${a.imageUrl}" alt="${a.titre}" class="card-image" onerror="this.src='https://via.placeholder.com/300x200?text=Image+non+trouvée'">
+                <div class="card-content">
+                    <h4 class="card-title">${a.titre}</h4>
+                    <p class="card-price">${a.prix.toLocaleString('fr-FR')}€</p>
+                    <div class="card-commission"><i class="fas fa-tag"></i> Commission Collector : ${a.commission}€</div>
+                    <p class="card-meta"><i class="far fa-calendar-alt"></i> ${a.date}</p>
+                </div>
+            </article>
+        `).join('');
+    }
+
+    async function envoyerAnnonce() {
+        const data = {
+            titre: document.getElementById('titre').value,
+            prix: parseFloat(document.getElementById('prix').value),
+            imageUrl: document.getElementById('imageUrl').value,
+            description: document.getElementById('desc').value
+        };
+
+        try {
+            const response = await fetch('http://localhost:3000/api/valider-annonce', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json', 
+                    'Authorization': 'Bearer Collector2026' 
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                showToast("Annonce publiée ! L'objet est en ligne.", "#10b981", "fa-check-circle");
+                // On vide le formulaire
+                document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+                chargerAnnonces(); // On rafraîchit la grille
+            } else {
+                showToast(result.motif || "Erreur de validation", "#ef4444", "fa-exclamation-triangle");
+            }
+        } catch (e) {
+            showToast("Erreur de connexion au serveur", "#ef4444", "fa-wifi");
+        }
+    }
+</script>
+</body>
+</html>

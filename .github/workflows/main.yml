@@ -1,0 +1,23 @@
+name: CI Collector Shop
+
+on: [push] # Se lance à chaque fois que tu envoies du code
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3 # Récupère ton code
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Installation des dépendances
+        run: npm install
+
+      - name: Étape 1 - Test Unitaire (Qualité)
+        run: node test-unitaire.js
+
+      - name: Étape 2 - Scan Sécurité (Vulnérabilités)
+        run: npm audit

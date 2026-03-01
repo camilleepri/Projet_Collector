@@ -1,0 +1,7 @@
+version: '3.8'
+services:
+  app-collector:
+    build: .
+    ports:
+      - "3000:3000"
+    restart: always  # Cette ligne remplace restart_policy et fait la même chose en local
